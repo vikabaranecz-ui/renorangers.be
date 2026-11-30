@@ -2581,6 +2581,7 @@ function Over() {
    PROJECTEN PAGE
    ══════════════════════════════════ */
 function Projecten() {
+  var go = useGoToPage();
   var beforeAfterProjects = [
     {
       t: "WC RENOVATIE",
@@ -2830,6 +2831,36 @@ function Projecten() {
           </div>
         </div>
       </div>
+
+      {/* B2B architect note */}
+      <div style={{ padding: "48px 0", background: C.white, borderTop: "1px solid " + C.ltGray }}>
+        <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 32px" }}>
+          <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 14, color: C.gray, lineHeight: 1.7, margin: 0 }}>
+            Bent u architect of interieurarchitect en op zoek naar een uitvoeringspartner die dit niveau van afwerking waarmaakt volgens tekening?{" "}
+            <Link to={PAGE_PATHS.architecten} style={{ color: "inherit", textDecoration: "underline" }}>Ontdek onze samenwerking als uitvoeringspartner voor architecten en interieurarchitecten</Link>.
+          </p>
+        </div>
+      </div>
+
+      {/* CTA */}
+      <section style={{ padding: "90px 0", background: C.red, textAlign: "center" }}>
+        <div style={{ maxWidth: 750, margin: "0 auto", padding: "0 32px" }}>
+          <Reveal>
+            <h2 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(38px, 5vw, 60px)", color: C.white, lineHeight: 0.93, margin: "0 0 18px" }}>
+              EIGEN PROJECT IN GEDACHTEN?
+            </h2>
+            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 16, color: "rgba(255,255,255,0.8)", margin: "0 0 32px", lineHeight: 1.7 }}>
+              Vraag een gratis en vrijblijvend adviesgesprek aan.
+            </p>
+            <button
+              onClick={function () { go("contact"); }}
+              style={{ background: C.white, color: C.black, border: "none", cursor: "pointer", fontFamily: "'Bebas Neue', sans-serif", fontSize: 16, letterSpacing: 3, padding: "16px 44px", transition: "all 0.2s" }}
+            >
+              {"NEEM CONTACT OP →"}
+            </button>
+          </Reveal>
+        </div>
+      </section>
     </section>
   );
 }
