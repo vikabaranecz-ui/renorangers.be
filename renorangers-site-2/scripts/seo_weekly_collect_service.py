@@ -56,6 +56,7 @@ BASE_SEEDS = [
     "renovatiebedrijf antwerpen", "totaalrenovatie antwerpen",
     "badkamerrenovatie antwerpen", "aannemer renovatie antwerpen",
     "binnenafwerking antwerpen", "aannemer voor architecten",
+    "keukenrenovatie antwerpen",
 ]
 
 def build_weekly_seeds(target_rows, gsc_data, as_of=None, limit=20):
