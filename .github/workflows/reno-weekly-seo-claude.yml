@@ -9,8 +9,8 @@ on:
         default: false
         type: boolean
   schedule:
-    # GitHub can delay scheduled starts by many hours. Three Monday slots;
-    # the same-day report gate makes later slots no-ops once one has run.
+    # Primary trigger: Google Cloud Scheduler -> workflow_dispatch (on time, Monday).
+    # These GitHub slots are backups; the weekly report gate keeps it to one run per week.
     - cron: "20 0 * * 1"
       timezone: "Europe/Brussels"
     - cron: "20 6 * * 1"
@@ -49,17 +49,14 @@ jobs:
           FORCE_RUN: ${{ inputs.force || 'false' }}
         shell: bash
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Europe/Brussels date +%u)" != "1" ]; then
-            echo "::notice::Scheduled start was delayed past Monday (Brussels); skipping so all SEO work stays on Monday."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           TODAY="$(TZ=Europe/Brussels date +%F)"
           if [ "$FORCE_RUN" = "true" ]; then
             echo "skip=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          COUNT="$(gh issue list --repo "$GITHUB_REPOSITORY" --search "SEO Weekly — ${TODAY} in:title" --limit 1 --json number --jq 'length')"
+          # One run per ISO week: a late backup start still runs if Monday's run is missing.
+          WEEK_START_UTC="$(python3 -c 'from datetime import datetime,timedelta,time,timezone; from zoneinfo import ZoneInfo; z=ZoneInfo("Europe/Brussels"); d=datetime.now(z).date(); print(datetime.combine(d-timedelta(days=d.weekday()),time(),z).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))')"
+          COUNT="$(gh issue list --repo "$GITHUB_REPOSITORY" --search "SEO Weekly in:title created:>=${WEEK_START_UTC}" --limit 1 --json number --jq 'length')"
           if [ "$COUNT" != "0" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
