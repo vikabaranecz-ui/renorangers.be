@@ -9,7 +9,13 @@ on:
         default: false
         type: boolean
   schedule:
-    - cron: "0 8 * * 1"
+    # GitHub can delay scheduled starts by many hours. Three Monday slots;
+    # the same-day report gate makes later slots no-ops once one has run.
+    - cron: "20 0 * * 1"
+      timezone: "Europe/Brussels"
+    - cron: "20 6 * * 1"
+      timezone: "Europe/Brussels"
+    - cron: "20 12 * * 1"
       timezone: "Europe/Brussels"
 
 concurrency:
@@ -43,6 +49,11 @@ jobs:
           FORCE_RUN: ${{ inputs.force || 'false' }}
         shell: bash
         run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Europe/Brussels date +%u)" != "1" ]; then
+            echo "::notice::Scheduled start was delayed past Monday (Brussels); skipping so all SEO work stays on Monday."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           TODAY="$(TZ=Europe/Brussels date +%F)"
           if [ "$FORCE_RUN" = "true" ]; then
             echo "skip=false" >> "$GITHUB_OUTPUT"
@@ -179,7 +190,7 @@ jobs:
             Use Antwerp Keyword Planner evidence before Belgium-wide volume when choosing local priorities.
             Do not target new-build merely because Search Console shows impressions.
 
-            For SAFE FIX, create a PR, QA it and merge only if every change is inside the safe-auto-publish policy and checks pass.
+            For SAFE FIX, create a PR, QA it and merge only if every change is inside the safe-auto-publish policy and checks pass. Before merging, wait for the PR's GitHub checks to finish: run `gh pr checks <PR> --watch --interval 15` (if it reports that no checks exist yet, run it once more; if still none, continue). Merge only if every reported check passed. If any check fails or is still pending after 10 minutes, do NOT merge: leave the PR open, label the result `awaiting approval`, and say which check failed in the report.
             For NEEDS APPROVAL, prepare the exact PR and QA it but leave it open and unmerged.
             Always create the required `SEO Weekly — YYYY-MM-DD — <MODE>` GitHub issue with Top-5 progress X/25, website-health status, evidence, lead/partnership value and completed work.
 
