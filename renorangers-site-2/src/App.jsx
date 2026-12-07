@@ -1381,6 +1381,13 @@ function isBlogPostRoute(pathname) {
   return BLOG_POSTS.some(function (p) { return p.slug === blogMatch[1]; });
 }
 
+function isProjectPageRoute(pathname) {
+  var normalizedPathname = normalizePathname(pathname);
+  var projectMatch = normalizedPathname.match(/^\/projecten\/(.+)$/);
+  if (!projectMatch) return false;
+  return PROJECT_PAGES.some(function (p) { return p.slug === projectMatch[1]; });
+}
+
 /* ── HOOKS ── */
 function useInView(threshold) {
   const ref = useRef(null);
@@ -3739,7 +3746,7 @@ function RouteEffects() {
 
     var canonicalPath = normalizePathname(location.pathname);
     var routeSeo = getRouteSeo(canonicalPath);
-    var isKnownRoute = Boolean(ROUTE_SEO[canonicalPath]) || isBlogPostRoute(canonicalPath);
+    var isKnownRoute = Boolean(ROUTE_SEO[canonicalPath]) || isBlogPostRoute(canonicalPath) || isProjectPageRoute(canonicalPath);
     var canonicalHref = canonicalPath === "/" ? SITE_ORIGIN + "/" : SITE_ORIGIN + canonicalPath;
     var canonicalEl = document.querySelector('link[rel="canonical"]');
     var ensureMeta = function (selector, attrName, attrValue) {
