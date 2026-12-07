@@ -1,4 +1,4 @@
-name: Reno Weekly SEO Claude
+name: Reno Weekly SEO Evidence Report
 
 on:
   workflow_dispatch:
@@ -17,11 +17,9 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
   issues: write
   actions: read
-  id-token: write
 
 jobs:
   weekly-seo:
@@ -107,7 +105,7 @@ jobs:
               d = json.loads(p.read_text(encoding='utf-8'))
               gsc_error = (d.get('gsc') or {}).get('error') if isinstance(d.get('gsc'), dict) else 'invalid GSC block'
               ads_error = (d.get('google_ads') or {}).get('error') if isinstance(d.get('google_ads'), dict) else 'invalid Ads block'
-              ready = not bool(gsc_error)
+              ready = bool(d.get('gsc')) and not bool(gsc_error)
               if gsc_error:
                   reason = f'GSC unavailable: {gsc_error}'
               if ads_error:
@@ -116,7 +114,7 @@ jobs:
               f.write(f"ready={'true' if ready else 'false'}\n")
               f.write(f"reason={reason.replace(chr(10), ' ').replace(chr(13), ' ')}\n")
               f.write(f"warning={warning}\n")
-          print('Claude ready:', ready)
+          print('Evidence ready:', ready)
           print(reason or warning)
           PY
 
@@ -132,72 +130,20 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Verify Claude key
+      - name: Generate Reno weekly SEO report (no paid AI)
         if: steps.duplicate.outputs.skip != 'true' && steps.evidence.outputs.ready == 'true'
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "ANTHROPIC_API_KEY is missing"
-            exit 1
-          fi
+        id: report
+        run: python renorangers-site-2/scripts/seo_weekly_report.py
 
-      - name: Run Reno weekly SEO growth agent
-        if: steps.duplicate.outputs.skip != 'true' && steps.evidence.outputs.ready == 'true'
-        id: claude
-        uses: anthropics/claude-code-action@v1
+      - name: Upload report
+        if: steps.duplicate.outputs.skip != 'true' && steps.report.outcome == 'success'
+        uses: actions/upload-artifact@v4
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          github_token: ${{ github.token }}
-          show_full_output: true
-          allowed_bots: "github-actions[bot]"
-          prompt: |
-            This is the scheduled RENO RANGERS weekly SEO growth run. Determine today's date in Europe/Brussels.
-
-            Read `.claude/agents/reno-weekly-seo.md` in full and follow it as the governing policy.
-            Also read `.claude/agents/reno-conversion-growth.md` and use it to maintain a whole-market coverage plan and conversion-first content standard.
-            Read `seo-indexing-audit.json` if present, then read `seo-weekly-context-compact.json` as your MAIN decision source before raw data. Diagnose Google's actual excluded/not-indexed canonical URLs before ranking-only copy changes. Never assume a missing GSC impression equals noindex. Major robots, canonicals, redirects and sitemap/indexability changes need owner approval, not automatic SAFE FIX merge.
-            Read `renorangers-site-2/seo/business_profile.json`, `renorangers-site-2/seo/automation_policy.json`, `renorangers-site-2/seo/growth_strategy.json`, `renorangers-site-2/seo/keyword_targets.json`; open raw `seo-weekly-context.json` only when compact evidence is insufficient or broken.
-
-            Execute ONE comprehensive weekly MASTER SEO + CONVERSION RUN spanning 2-4 evidence-backed clusters when enough actionable opportunities exist, not a narrow two-keyword edit. The year-end KPI is 25 commercially relevant primary queries in Google Top 5 by 2026-12-31; never describe it as guaranteed.
-
-            First audit the whole opportunity map before choosing work: all 25 KPI terms, secondary GSC opportunities, commercial/local/project-type/problem/decision/B2B gaps, query-to-page mapping, cannibalization, internal-link authority, technical health, conversion path, CTA/form friction and recent sprint history.
-
-            Then execute the strongest coherent package that can materially improve rankings AND qualified form submissions this week. A master run should normally include:
-            1) one primary commercial ranking move on the highest-value cluster,
-            2) supporting internal-authority/cannibalization work where justified,
-            3) one conversion/trust improvement on the same journey where safe,
-            4) a gap register showing what remains uncovered and the next highest-value move.
-            Do not limit the run to two phrases if a wider cluster or customer journey clearly needs work. Do not add filler copy merely to make pages longer. Every paragraph changed or added must help search intent, buyer understanding, trust or conversion.
-            Protect website technical health and conversion paths before growth changes.
-            Optimize for qualified renovation leads, not traffic alone.
-            Maintain a strategic B2B track to attract architects, interior architects and designers looking for a dependable execution/work partner.
-            Antwerp + approximately 25 km is the verified market. Do not broaden to all Vlaanderen.
-            You MUST use this week's actual Google Ads Keyword Planner ideas and historical monthly series, plus latest GSC query-by-page evidence, NOT generic or stale keyword lists. "What users search now" means recent available 28d GSC signals and Google's latest available monthly Planner estimates; report exact data end dates. Rank the strongest opportunities using local relevance, purchase intent, monthly local searches, 3-month demand movement, GSC impressions/positions and existing page suitability. If Keyword Planner fails or Antwerp results are unavailable, say UNVERIFIED, do not present Belgium estimates as Antwerp numbers, and DO NOT invent demand.
-            For each chosen keyword, map the expected canonical URL, observed Google-ranking URL (if any), relevant existing page, and whether a distinct content gap exists. If verified distinct buyer intent + meaningful Antwerp monthly demand or GSC opportunity justify a useful new page, CREATE the fully implemented page on a branch, run build + SEO QA, and open NEEDS APPROVAL PR (do not auto-merge new URLs). Prefer project-backed service/product decisions, real FAQ information and useful buyer paths; avoid near-duplicate city/keyword doorway pages or stuffing.
-            If no new URL is justified, execute the highest-impact verified existing-page/indexing fix instead. Never substitute an insignificant internal link merely to achieve an auto-merge.
-            Use Antwerp Keyword Planner evidence before Belgium-wide volume when choosing local priorities.
-            Do not target new-build merely because Search Console shows impressions.
-
-            For SAFE FIX, create a PR, QA it and merge only if every change is inside the safe-auto-publish policy and checks pass.
-            For NEEDS APPROVAL, prepare the exact PR and QA it but leave it open and unmerged.
-            Always create the required `SEO Weekly — YYYY-MM-DD — <MODE>` GitHub issue with Top-5 progress X/25, website-health status, evidence, lead/partnership value and completed work.
-
-            Also write a short plain-text file named `seo-telegram-summary.txt` for the owner. It must contain only the most important information, maximum 9 lines, in this exact structure:
-            ✅ Reno Rangers SEO — YYYY-MM-DD
-            KPI: X/25 keywords in Top 5
-            Focus: <short chosen cluster>
-            Rankings: <up to 3 most important current ranking positions/opportunities>
-            Demand: <up to 3 most important Antwerp monthly-search figures>
-            Action: <what was actually changed or prepared>
-            Website health: <PASS/ISSUE + one short fact>
-            Result: <merged / awaiting approval / analysis only>
-            Next: <single highest-value next move>
-            Use normal line breaks, no markdown table, no percent-encoded characters, no invented numbers.
-          claude_args: |
-            --model claude-sonnet-5
-            --effort high
-            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(git:*),Bash(gh:*),Bash(npm:*),Bash(npx:*),Bash(python:*),Bash(python3:*),Bash(cat:*),Bash(pwd),Bash(ls:*)"
+          name: reno-seo-report-${{ github.run_id }}
+          path: |
+            seo-weekly-report.md
+            seo-telegram-summary.txt
+          if-no-files-found: error
 
       - name: Send optional Telegram summary
         if: always() && steps.duplicate.outputs.skip != 'true'
@@ -205,7 +151,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          CLAUDE_OUTCOME: ${{ steps.claude.outcome }}
+          REPORT_OUTCOME: ${{ steps.report.outcome }}
           EVIDENCE_READY: ${{ steps.evidence.outputs.ready }}
           EVIDENCE_WARNING: ${{ steps.evidence.outputs.warning }}
         shell: bash
@@ -219,8 +165,8 @@ jobs:
           if [ -s seo-telegram-summary.txt ]; then
             TEXT="$(cat seo-telegram-summary.txt)"
           else
-            STATUS="⚠️ Claude ${CLAUDE_OUTCOME:-not-run}"
-            if [ "${CLAUDE_OUTCOME:-}" = "success" ]; then STATUS="✅ Claude success"; fi
+            STATUS="⚠️ SEO report ${REPORT_OUTCOME:-not-run}"
+            if [ "${REPORT_OUTCOME:-}" = "success" ]; then STATUS="✅ SEO report success"; fi
             TEXT="$(printf '%s\n%s\n%s' "Reno Rangers SEO — ${TODAY}" "${STATUS}" "Evidence ready: ${EVIDENCE_READY:-false}")"
             if [ -n "${EVIDENCE_WARNING:-}" ]; then
               TEXT="$(printf '%s\n%s' "$TEXT" "$EVIDENCE_WARNING")"
