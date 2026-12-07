@@ -206,6 +206,8 @@ const routes = [
     links: [
       ...mainLinks,
       ...projectLinks.filter(l => l.href !== '/projecten/mortex-badkamer-merksem'),
+      { href: '/blog/mortex-vs-tegels-wat-kiezen', text: 'Mortex vs tegels vergelijken' },
+      { href: '/blog/badkamerrenovatie-kostprijs-per-m2', text: 'Kostprijs per m²' },
       { href: '/contact', text: 'Offerte aanvragen' },
       { href: 'https://energiesparen.be', text: 'Energiepremies' },
     ],
@@ -219,6 +221,9 @@ const routes = [
     links: [
       ...mainLinks,
       ...projectLinks.filter(l => l.href !== '/projecten/mortex-badkamer-antwerpen'),
+      { href: '/blog/mortex-vs-tegels-wat-kiezen', text: 'Mortex vs tegels vergelijken' },
+      { href: '/blog/badkamerrenovatie-kostprijs-per-m2', text: 'Kostprijs per m²' },
+      { href: '/diensten', text: 'Badkamerrenovatiediensten' },
       { href: '/contact', text: 'Offerte aanvragen' },
       { href: 'https://www.antwerpen.be', text: 'Stad Antwerpen' },
     ],
@@ -376,6 +381,8 @@ const routes = [
     links: [
       ...mainLinks,
       ...blogLinks.filter(l => l.href !== '/blog/mortex-vs-tegels-wat-kiezen'),
+      { href: '/projecten/mortex-badkamer-antwerpen', text: 'Mortex badkamer Antwerpen' },
+      { href: '/projecten/mortex-badkamer-merksem', text: 'Mortex badkamer Merksem' },
       { href: '/diensten', text: 'Onze diensten bekijken' },
       { href: '/contact', text: 'Offerte aanvragen' },
     ],
@@ -403,7 +410,7 @@ const routes = [
     links: [
       ...mainLinks,
       ...blogLinks.filter(l => l.href !== '/blog/hoe-lang-duurt-badkamerrenovatie'),
-      { href: '/badkamerrenovatie-calculator', text: 'Prijs berekenen' },
+      { href: '/badkamercalculator', text: 'Prijs berekenen' },
       { href: '/contact', text: 'Offerte aanvragen' },
     ],
   },
@@ -416,7 +423,7 @@ const routes = [
     links: [
       ...mainLinks,
       ...blogLinks.filter(l => l.href !== '/blog/badkamerrenovatie-kostprijs-per-m2'),
-      { href: '/badkamerrenovatie-calculator', text: 'Prijs berekenen' },
+      { href: '/badkamercalculator', text: 'Prijs berekenen' },
       { href: '/contact', text: 'Gratis offerte aanvragen' },
     ],
   },

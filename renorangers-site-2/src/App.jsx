@@ -142,6 +142,15 @@ const BLOG_POSTS = [
         text: "Absoluut — en het is een combinatie die Reno Rangers graag toepast. Een populaire aanpak is mortex op de wanden en groot formaat tegels op de vloer, of omgekeerd. Dit combineert het naadloze, warme karakter van mortex met de duurzaamheid van keramische vloertegels. Een mortex nisdouche gecombineerd met witte wandtegels is ook een tijdloos en elegant geheel.",
       },
       {
+        type: "links",
+        text: "Benieuwd hoe een mortex badkamer er in de praktijk uitziet?",
+        items: [
+          { to: "/projecten/mortex-badkamer-antwerpen", label: "bekijk het project in Antwerpen" },
+          { to: "/projecten/mortex-badkamer-merksem", label: "bekijk het project in Merksem" },
+          { to: "/blog/badkamerrenovatie-kostprijs-per-m2", label: "bereken de kostprijs per m²" },
+        ],
+      },
+      {
         type: "faq",
         items: [
           {
@@ -463,6 +472,15 @@ const BLOG_POSTS = [
           "Mortex afwerking (i.p.v. tegels): 30 à 60 euro/m² duurder aan plaatsingskosten.",
           "Maatwerkmeubilair: badkamermeubels op maat kosten 2 à 5 keer meer dan standaard modellen.",
           "Vrijstaand bad: een luxeartikel dat 2.000 à 8.000 euro kost, bovenop het basistarief.",
+        ],
+      },
+      {
+        type: "links",
+        text: "Twijfelt u tussen mortex en tegels voor uw badkamer?",
+        items: [
+          { to: "/blog/mortex-vs-tegels-wat-kiezen", label: "lees de vergelijking" },
+          { to: "/projecten/mortex-badkamer-antwerpen", label: "bekijk een mortex badkamer in Antwerpen" },
+          { to: "/diensten", label: "ontdek al onze badkamerrenovatiediensten" },
         ],
       },
       {
@@ -1036,6 +1054,14 @@ const PROJECT_PAGES = [
       "Aparte toiletruimte volledig afgewerkt in mortex met zwarte accenten",
     ],
     resultaat: "Een complete transformatie van een gewone witte badkamer naar een duistere, luxueuze mortex badkamer. De klant heeft een badkamer gekregen die aanvoelt als een designhotel — elke dag een premium ervaring. Ook de aparte toiletruimte straalt rust en kwaliteit uit.",
+    crossSell: {
+      text: "Twijfelt u tussen mortex en tegels, of wilt u weten wat een mortex badkamer kost?",
+      links: [
+        { to: "/blog/mortex-vs-tegels-wat-kiezen", label: "mortex vs tegels vergelijken" },
+        { to: "/blog/badkamerrenovatie-kostprijs-per-m2", label: "bekijk de kostprijs per m²" },
+        { to: "/projecten/mortex-badkamer-antwerpen", label: "voorbeeldproject in Antwerpen" },
+      ],
+    },
     gallery: [
       "/badkammer_mortex_merksem_voor.jpg",
       "/projects/project-mortex-after-1.webp",
@@ -1070,6 +1096,14 @@ const PROJECT_PAGES = [
       "Zwart mat sanitair en accessoires geplaatst",
     ],
     resultaat: "Een badkamer die rust en warmte uitstraalt. De lichte mortex tint in combinatie met het vrijstaande bad en de organische spiegel geeft de ruimte een uniek, hotelachtig karakter. De klant is bijzonder trots op dit eindresultaat.",
+    crossSell: {
+      text: "Mortex is slechts één van de opties voor uw badkamerrenovatie in Antwerpen.",
+      links: [
+        { to: "/blog/mortex-vs-tegels-wat-kiezen", label: "mortex vs tegels vergelijken" },
+        { to: "/blog/badkamerrenovatie-kostprijs-per-m2", label: "bekijk de kostprijs per m²" },
+        { to: "/diensten", label: "al onze badkamerrenovatiediensten" },
+      ],
+    },
     gallery: [
       "/projects/project-mortex-detail-1.jpg",
       "/projects/project-mortex-detail-2.jpg",
@@ -3245,6 +3279,22 @@ function BlogPost() {
                 );
               })}
             </div>
+          </div>
+        );
+      case "links":
+        return (
+          <div key={i} style={{ background: C.off, padding: "18px 22px", margin: "0 0 28px", borderLeft: "4px solid " + C.red }}>
+            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 15, lineHeight: 1.75, color: "#444", margin: 0 }}>
+              {block.text}{" "}
+              {block.items.map(function (l, j) {
+                return (
+                  <span key={l.to}>
+                    <Link to={l.to} style={{ color: C.red, fontWeight: 600, textDecoration: "underline" }}>{l.label}</Link>
+                    {j < block.items.length - 1 ? " · " : ""}
+                  </span>
+                );
+              })}
+            </p>
           </div>
         );
       case "cta":
