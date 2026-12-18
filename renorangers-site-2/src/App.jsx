@@ -1763,7 +1763,6 @@ function Nav() {
     { to: PAGE_PATHS.projecten, l: "PROJECTEN" },
     { to: PAGE_PATHS.blog, l: "BLOG" },
     { to: PAGE_PATHS.calculator, l: "CALCULATOR" },
-    { to: PAGE_PATHS.partners, l: "PARTNERS" },
     { to: PAGE_PATHS.contact, l: "CONTACT" },
   ];
 
