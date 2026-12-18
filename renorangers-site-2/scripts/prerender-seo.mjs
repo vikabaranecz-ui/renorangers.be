@@ -319,6 +319,20 @@ const routes = [
       { href: 'https://www.mijnverbouwpremie.be', text: 'Verbouwpremie aanvragen' },
     ],
   },
+  {
+    route: '/partners',
+    title: 'Onze Partners | Reno Rangers Antwerpen',
+    description: 'Reno Rangers werkt samen met Isoprotech (gevels, daken, ramen, deuren, asbest) en Isopromat als materiaalpartner voor uw renovatie.',
+    h1: 'Onze Partners — Isoprotech & Isopromat',
+    bodyText: 'Reno Rangers werkt samen met betrouwbare vakpartners voor een totale aanpak van uw renovatieproject. Isoprotech is onze partner voor gevels, daken, ramen, deuren en asbestverwijdering. Met hun technische expertise en gecertificeerde aanpak zorgen zij voor een energiezuinige en veilige woning. Isopromat.be is onze vaste materiaalpartner voor hoogwaardige bouwmaterialen en afwerkingsproducten. Dankzij deze samenwerkingen bieden wij u een compleet renovatieaanbod met de beste specialisten.',
+    links: [
+      ...mainLinks,
+      { href: '/diensten', text: 'Onze diensten' },
+      { href: '/contact', text: 'Offerte aanvragen' },
+      { href: 'https://www.isoprotech.be', text: 'Isoprotech — gevels, daken, ramen, deuren & asbest' },
+      { href: 'https://www.isopromat.be', text: 'Isopromat — materiaalpartner' },
+    ],
+  },
   // ── BLOG POSTS ──
   {
     route: '/blog/wat-kost-badkamerrenovatie-antwerpen-2026',

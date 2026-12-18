@@ -52,6 +52,7 @@ const PAGE_PATHS = Object.freeze({
   privacy: "/privacybeleid",
   architecten: "/aannemer-voor-architecten",
   calculator: "/badkamercalculator",
+  partners: "/partners",
 });
 const BLOG_POSTS = [
   {
@@ -1000,6 +1001,12 @@ const ROUTE_SEO = Object.freeze({
     ogTitle: "Wat Kost Een Badkamerrenovatie? Bereken Het Gratis — Reno Rangers",
     ogDescription: "Gebruik onze gratis badkamercalculator en ontdek wat uw renovatie kost. Van €4.500 tot €42.000 — uw persoonlijke schatting in 2 minuten.",
   },
+  [PAGE_PATHS.partners]: {
+    title: "Onze Partners | Reno Rangers Antwerpen",
+    description: "Reno Rangers werkt samen met Isoprotech (gevels, daken, ramen, deuren, asbest) en Isopromat als materiaalpartner voor uw renovatie.",
+    ogTitle: "Onze Partners — Reno Rangers",
+    ogDescription: "Ontdek onze partners: Isoprotech voor gevels, daken, ramen, deuren en asbestverwijdering, en Isopromat als materiaalpartner.",
+  },
 });
 
 /* ── PROJECT DETAIL PAGES ── */
@@ -1756,6 +1763,7 @@ function Nav() {
     { to: PAGE_PATHS.projecten, l: "PROJECTEN" },
     { to: PAGE_PATHS.blog, l: "BLOG" },
     { to: PAGE_PATHS.calculator, l: "CALCULATOR" },
+    { to: PAGE_PATHS.partners, l: "PARTNERS" },
     { to: PAGE_PATHS.contact, l: "CONTACT" },
   ];
 
@@ -2409,6 +2417,119 @@ function ArchitectenPartner() {
             </h2>
             <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 16, color: "rgba(255,255,255,0.8)", margin: "0 0 32px", lineHeight: 1.7 }}>
               Neem contact op om uw tekeningen en planning vrijblijvend te bespreken.
+            </p>
+            <Btn label="NEEM CONTACT OP" onClick={function () { go("contact"); }} />
+          </Reveal>
+        </div>
+      </section>
+    </section>
+  );
+}
+
+/* ══════════════════════════════════
+   PARTNERS PAGE
+   ══════════════════════════════════ */
+function Partners() {
+  var go = useGoToPage();
+
+  var isprotechDiensten = [
+    { n: "01", t: "GEVELS & DAKEN", d: "Professionele isolatie en afwerking van gevels en daken voor een energiezuinige en duurzame woning." },
+    { n: "02", t: "RAMEN & DEUREN", d: "Plaatsing van hoogkwalitatieve ramen en deuren met optimale thermische en akoestische prestaties." },
+    { n: "03", t: "ASBESTVERWIJDERING", d: "Veilige en gecertificeerde verwijdering van asbesthoudende materialen conform de Belgische wetgeving." },
+  ];
+
+  return (
+    <section style={{ paddingTop: 72 }}>
+      <div style={{ background: C.black, padding: "76px 0 56px" }}>
+        <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 32px" }}>
+          <Reveal>
+            <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 13, letterSpacing: 4, color: C.red }}>SAMENWERKING & NETWERK</span>
+            <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(38px, 5vw, 70px)", color: C.white, lineHeight: 0.97, margin: "10px 0 18px" }}>
+              ONZE <span style={{ color: C.red }}>PARTNERS</span>
+            </h1>
+            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 16, color: "rgba(255,255,255,0.55)", maxWidth: 620, lineHeight: 1.7 }}>
+              Reno Rangers werkt samen met betrouwbare vakpartners voor een totale aanpak van uw renovatieproject. Zo bieden wij u een completer aanbod met de beste specialisten.
+            </p>
+          </Reveal>
+        </div>
+      </div>
+      <Marquee items={["ISOPROTECH", "GEVELS & DAKEN", "RAMEN & DEUREN", "ASBESTVERWIJDERING", "ISOPROMAT", "MATERIAALPARTNER"]} />
+
+      <div style={{ padding: "90px 0", background: C.white }}>
+        <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 32px" }}>
+          <Reveal>
+            <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 13, letterSpacing: 4, color: C.red }}>UITVOERINGSPARTNER</span>
+            <h2 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(30px, 3.6vw, 56px)", color: C.black, lineHeight: 0.95, margin: "6px 0 10px" }}>
+              ISOPROTECH
+            </h2>
+            <div style={{ width: 44, height: 3, background: C.red, marginBottom: 20 }} />
+            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 15, lineHeight: 1.75, color: C.gray, maxWidth: 680, margin: "0 0 16px" }}>
+              Isoprotech is onze partner voor gevels, daken, ramen, deuren en asbestverwijdering. Met hun technische expertise en gecertificeerde aanpak zorgen zij voor een energiezuinige en veilige woning, naadloos geïntegreerd in uw renovatieproject.
+            </p>
+            <a href="https://www.isoprotech.be" target="_blank" rel="noopener noreferrer" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 14, letterSpacing: 2, color: C.red, textDecoration: "none", borderBottom: "1px solid " + C.red, paddingBottom: 2 }}>
+              BEZOEK ISOPROTECH.BE →
+            </a>
+          </Reveal>
+          <div className="stg" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 0, marginTop: 56 }}>
+            {isprotechDiensten.map(function (step, i) {
+              return (
+                <Reveal key={step.n} delay={i * 0.08}>
+                  <div style={{ padding: "28px 20px", borderLeft: i > 0 ? "1px solid " + C.ltGray : "none", height: "100%" }}>
+                    <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 44, color: C.red, lineHeight: 1, display: "block" }}>{step.n}</span>
+                    <div style={{ width: 26, height: 2, background: C.black, margin: "14px 0" }} />
+                    <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 15, letterSpacing: 1.5, color: C.black, margin: "0 0 8px" }}>{step.t}</h3>
+                    <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, lineHeight: 1.6, color: C.gray, margin: 0 }}>{step.d}</p>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ padding: "90px 0", background: C.off }}>
+        <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 32px" }}>
+          <div className="svg2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 56, alignItems: "center" }}>
+            <Reveal>
+              <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 13, letterSpacing: 4, color: C.red }}>MATERIAALPARTNER</span>
+              <h2 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(30px, 3.6vw, 56px)", color: C.black, lineHeight: 0.95, margin: "6px 0 10px" }}>
+                ISOPROMAT
+              </h2>
+              <div style={{ width: 44, height: 3, background: C.red, marginBottom: 20 }} />
+              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 15, lineHeight: 1.75, color: C.char, margin: "0 0 16px" }}>
+                Isopromat.be is onze vaste materiaalpartner. Zij leveren hoogwaardige bouwmaterialen en afwerkingsproducten die wij gebruiken in uw renovatieproject. Dankzij deze samenwerking garanderen wij kwaliteitsvolle materialen en een vlotte aanlevering op de werf.
+              </p>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px 28px", margin: "0 0 24px" }}>
+                {["Bouwmaterialen", "Afwerkingsproducten", "Isolatiematerialen", "Snelle levering", "Kwaliteitsgarantie", "Professioneel advies"].map(function (item) {
+                  return (
+                    <div key={item} style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "4px 0" }}>
+                      <div style={{ width: 7, height: 7, background: C.red, flexShrink: 0, marginTop: 6 }} />
+                      <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 14, color: C.char, lineHeight: 1.6 }}>{item}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <a href="https://www.isopromat.be" target="_blank" rel="noopener noreferrer" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 14, letterSpacing: 2, color: C.red, textDecoration: "none", borderBottom: "1px solid " + C.red, paddingBottom: 2 }}>
+                BEZOEK ISOPROMAT.BE →
+              </a>
+            </Reveal>
+            <Reveal delay={0.12}>
+              <div style={{ overflow: "hidden", aspectRatio: "4/5", background: C.dark }}>
+                <img src={IMG.bath1} alt="Kwaliteitsvolle bouwmaterialen van Isopromat voor uw renovatieproject" loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </div>
+
+      <section style={{ padding: "90px 0", background: C.red, textAlign: "center" }}>
+        <div style={{ maxWidth: 750, margin: "0 auto", padding: "0 32px" }}>
+          <Reveal>
+            <h2 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(34px, 4.6vw, 56px)", color: C.white, lineHeight: 0.95, margin: "0 0 18px" }}>
+              UW RENOVATIEPROJECT BESPREKEN?
+            </h2>
+            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 16, color: "rgba(255,255,255,0.8)", margin: "0 0 32px", lineHeight: 1.7 }}>
+              Neem contact op en wij bespreken welke partners en diensten het best passen bij uw project.
             </p>
             <Btn label="NEEM CONTACT OP" onClick={function () { go("contact"); }} />
           </Reveal>
@@ -3609,6 +3730,7 @@ function Foot() {
     { l: "Calculator", to: PAGE_PATHS.calculator },
     { l: "Contact", to: PAGE_PATHS.contact },
     { l: "Voor Architecten", to: PAGE_PATHS.architecten },
+    { l: "Partners", to: PAGE_PATHS.partners },
   ];
   var serviceLinks = ["Totaalrenovatie", "Badkamerrenovatie", "Binnenafwerking", "Schilderwerken", "Vloeren & tegels"];
 
@@ -4384,6 +4506,7 @@ export default function App() {
         <Route path={PAGE_PATHS.privacy} element={<Privacy />} />
         <Route path={PAGE_PATHS.architecten} element={<ArchitectenPartner />} />
         <Route path={PAGE_PATHS.calculator} element={<BadkamerCalculator />} />
+        <Route path={PAGE_PATHS.partners} element={<Partners />} />
         <Route path="/over" element={<Navigate to={PAGE_PATHS.over} replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
