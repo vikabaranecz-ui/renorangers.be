@@ -140,15 +140,47 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Verify Claude key
+      - name: Check that the Claude key works and has credit
         if: steps.duplicate.outputs.skip != 'true' && steps.evidence.outputs.ready == 'true'
+        id: claude_key
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        shell: bash
         run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "ANTHROPIC_API_KEY is missing"
-            exit 1
-          fi
+          python - <<'PY'
+          # Lists models, then sends a 1-token message: the only way to see an empty credit balance.
+          import json, os, urllib.error, urllib.request
+          key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+          def call(path, body=None):
+              req = urllib.request.Request("https://api.anthropic.com/v1/" + path,
+                  data=json.dumps(body).encode() if body else None,
+                  headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+              with urllib.request.urlopen(req, timeout=40) as r:
+                  return json.load(r)
+          reason = ""
+          if not key:
+              reason = "ANTHROPIC_API_KEY is missing in repository Actions secrets."
+          else:
+              try:
+                  ids = [m["id"] for m in call("models?limit=100")["data"]]
+                  model = next((m for m in ids if "haiku" in m), ids[0])
+                  call("messages", {"model": model, "max_tokens": 1, "messages": [{"role": "user", "content": "ok"}]})
+              except urllib.error.HTTPError as exc:
+                  try:
+                      detail = json.load(exc)["error"]["message"]
+                  except Exception:
+                      detail = "no details"
+                  reason = f"Claude API HTTP {exc.code}: {detail}"
+              except Exception as exc:
+                  reason = f"Claude API check failed: {type(exc).__name__}"
+          reason = " ".join(reason.split())[:300]
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"reason={reason}\n")
+          if reason:
+              print("::error title=Claude key::" + reason)
+              raise SystemExit(1)
+          print("Claude key OK")
+          PY
 
       - name: Run Reno weekly SEO growth agent
         if: steps.duplicate.outputs.skip != 'true' && steps.evidence.outputs.ready == 'true'
@@ -219,6 +251,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           CLAUDE_OUTCOME: ${{ steps.claude.outcome }}
+          CLAUDE_KEY_REASON: ${{ steps.claude_key.outputs.reason }}
           EVIDENCE_READY: ${{ steps.evidence.outputs.ready }}
           EVIDENCE_WARNING: ${{ steps.evidence.outputs.warning }}
         shell: bash
@@ -234,6 +267,7 @@ jobs:
           else
             STATUS="⚠️ Claude ${CLAUDE_OUTCOME:-not-run}"
             if [ "${CLAUDE_OUTCOME:-}" = "success" ]; then STATUS="✅ Claude success"; fi
+            if [ -n "${CLAUDE_KEY_REASON:-}" ]; then STATUS="⚠️ ${CLAUDE_KEY_REASON}"; fi
             TEXT="$(printf '%s\n%s\n%s' "Reno Rangers SEO — ${TODAY}" "${STATUS}" "Evidence ready: ${EVIDENCE_READY:-false}")"
             if [ -n "${EVIDENCE_WARNING:-}" ]; then
               TEXT="$(printf '%s\n%s' "$TEXT" "$EVIDENCE_WARNING")"
@@ -245,3 +279,12 @@ jobs:
           curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
             --data-urlencode "text=${TEXT}" >/dev/null
+
+      - name: Mark the run as failed when Google data was missing
+        if: always() && steps.duplicate.outputs.skip != 'true' && (steps.evidence.outputs.ready == 'false' || steps.evidence.outputs.warning != '')
+        env:
+          REASON: ${{ steps.evidence.outputs.reason }}
+          WARNING: ${{ steps.evidence.outputs.warning }}
+        run: |
+          echo "::error title=Google data::${REASON} ${WARNING}"
+          exit 1
