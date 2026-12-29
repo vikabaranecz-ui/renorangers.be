@@ -30,6 +30,13 @@ for (const url of urls) {
   if (!/<meta\s+name="robots"\s+content="index, follow"/i.test(html)) {
     failures.push(`${route}: robots is not index, follow`);
   }
+  if (route !== '/badkamerrenovatie-antwerpen') {
+    const body = html.replace(/<(script|style|svg|head|noscript)\b[\s\S]*?<\/\1>/gi, ' ');
+    const h1Count = (body.match(/<h1[\s>]/gi) || []).length;
+    if (h1Count !== 1) failures.push(`${route}: expected one H1 in the HTML, found ${h1Count}`);
+    const words = body.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+    if (words < 120) failures.push(`${route}: only ${words} words readable without JavaScript`);
+  }
   if (!/<title>[^<]{5,}<\/title>/i.test(html)) {
     failures.push(`${route}: missing/empty title`);
   }
