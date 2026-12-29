@@ -145,36 +145,4 @@ jobs:
             seo-telegram-summary.txt
           if-no-files-found: error
 
-      - name: Send optional Telegram summary
-        if: always() && steps.duplicate.outputs.skip != 'true'
-        continue-on-error: true
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          REPORT_OUTCOME: ${{ steps.report.outcome }}
-          EVIDENCE_READY: ${{ steps.evidence.outputs.ready }}
-          EVIDENCE_WARNING: ${{ steps.evidence.outputs.warning }}
-        shell: bash
-        run: |
-          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
-            echo "Telegram not configured; GitHub issue/PR remains the source of truth."
-            exit 0
-          fi
-          TODAY="$(TZ=Europe/Brussels date +%F)"
-          ISSUE_URL="$(gh issue list --repo "$GITHUB_REPOSITORY" --search "SEO Weekly — ${TODAY} in:title" --limit 1 --json url --jq '.[0].url // empty')"
-          if [ -s seo-telegram-summary.txt ]; then
-            TEXT="$(cat seo-telegram-summary.txt)"
-          else
-            STATUS="⚠️ SEO report ${REPORT_OUTCOME:-not-run}"
-            if [ "${REPORT_OUTCOME:-}" = "success" ]; then STATUS="✅ SEO report success"; fi
-            TEXT="$(printf '%s\n%s\n%s' "Reno Rangers SEO — ${TODAY}" "${STATUS}" "Evidence ready: ${EVIDENCE_READY:-false}")"
-            if [ -n "${EVIDENCE_WARNING:-}" ]; then
-              TEXT="$(printf '%s\n%s' "$TEXT" "$EVIDENCE_WARNING")"
-            fi
-          fi
-          if [ -n "$ISSUE_URL" ]; then
-            TEXT="$(printf '%s\n%s' "$TEXT" "Report: ${ISSUE_URL}")"
-          fi
-          curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "text=${TEXT}" >/dev/null
+      # Telegram: one combined Monday message is sent from the isoprotech repo.
