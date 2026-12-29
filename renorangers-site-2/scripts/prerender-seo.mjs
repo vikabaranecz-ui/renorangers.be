@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const { render } = await import(pathToFileURL(path.resolve('.ssr/entry-server.js')).href);
 
 const dist = path.resolve('dist');
 const indexPath = path.join(dist, 'index.html');
@@ -451,6 +454,9 @@ function buildLinksHtml(links) {
   ).join(' | ');
 }
 
+// Served as its own static page (public/badkamerrenovatie-antwerpen.html); the app only frames it.
+const STATIC_LANDING_ROUTE = '/badkamerrenovatie-antwerpen';
+
 function buildHtml(routeData) {
   const { route, title, description, h1, bodyText, links } = routeData;
   const canonical = route === '/' ? `${origin}/` : `${origin}${route}`;
@@ -468,6 +474,12 @@ function buildHtml(routeData) {
   html = html.replace(/<meta\s+name="robots"\s+content="[^"]*"\s*\/?\s*>/i, '<meta name="robots" content="index, follow" />');
   html = html.replace(/<meta\s+property="og:type"\s+content="[^"]*"\s*\/?\s*>/i, '<meta property="og:type" content="website" />');
   html = html.replace(/<meta\s+name="twitter:card"\s+content="[^"]*"\s*\/?\s*>/i, '<meta name="twitter:card" content="summary_large_image" />');
+
+  // Put the real, visible page content in the HTML. React replaces it when it starts.
+  if (route !== STATIC_LANDING_ROUTE) {
+    const content = render(route);
+    return html.replace('<div id="root"></div>', () => `<div id="root">${content}</div>`);
+  }
 
   // Inject SEO prerender block: H1, descriptive text, and internal/external links.
   // Uses sr-only positioning so it doesn't affect visual layout once React hydrates.
@@ -488,4 +500,4 @@ for (const routeData of routes) {
   }
 }
 
-console.log(`Generated SEO shells for ${routes.length} indexable routes.`);
+console.log(`Generated full-text HTML for ${routes.length} indexable routes.`);

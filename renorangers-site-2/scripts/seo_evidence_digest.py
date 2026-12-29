@@ -89,7 +89,7 @@ def compact_gsc(gsc, target_rows):
         imps=numeric(row.get("impressions")) if row else 0
         pos=row.get("position") if row else None
         scoreboard.append({
-            "keyword":kw,"expected_url":t.get("target_url"),
+            "keyword":kw,"expected_url":t.get("target_url"),"group":t.get("group","core"),
             "position":pos,"impressions":imps,
             "clicks":numeric(row.get("clicks")) if row else 0,
             "confidence":"LOW_SAMPLE" if 0 < imps < 10 else ("OBSERVED" if imps>=10 else "NOT_SEEN")
@@ -135,6 +135,8 @@ def compact_gsc(gsc, target_rows):
         "site":gsc.get("site"),"current_period":gsc.get("current_period"),
         "previous_period":gsc.get("previous_period"),
         "kpi_total":len(scoreboard),"top5_raw":raw_top5,
+        "core_total":sum(1 for r in scoreboard if r["group"]=="core"),
+        "core_top5":sum(1 for r in scoreboard if r["group"]=="core" and isinstance(r["position"],(int,float)) and r["position"]<=5),
         "top5_at_least_10_impressions":credible_top5,
         "scoreboard":scoreboard,
         "current_pages_vs_previous":pages,

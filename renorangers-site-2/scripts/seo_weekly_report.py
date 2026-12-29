@@ -13,8 +13,8 @@ def cell(v):
 
 def build(raw, digest):
     gsc = digest.get("gsc") or {}
-    if gsc.get("error") or len(gsc.get("scoreboard") or []) != 25:
-        raise ValueError("Missing or incomplete 25-keyword GSC scoreboard")
+    if gsc.get("error") or len(gsc.get("scoreboard") or []) != len(raw.get("keyword_targets") or []) or not gsc.get("scoreboard"):
+        raise ValueError("Missing or incomplete GSC keyword scoreboard")
     rows = gsc["scoreboard"]
     ads = raw.get("google_ads") or {}
     local = ads.get("antwerp_province")
@@ -24,16 +24,16 @@ def build(raw, digest):
         mappings.setdefault(str(r.get("query") or "").casefold(), []).append(r)
     near = sorted([r for r in rows if isinstance(r.get("position"), (int,float)) and 5 < r["position"] <= 15 and r.get("impressions",0)>0], key=lambda r:r["impressions"], reverse=True)
     lines = ["## Notification summary", "- Status: MONITOR",
-             f"- Goal progress: Top 5 {gsc['top5_raw']}/25",
+             f"- Goal progress: Top 5 {gsc['top5_raw']}/{len(rows)} (original list {gsc.get('core_top5')}/{gsc.get('core_total')})",
              "- Sprint: Commercial keyword audit — no paid AI",
              "- Result: Evidence report only; no website edits.",
              "- Review PR: None", "- Published: None", "",
              "## KPI and sources",
-             f"Top 5 with at least 10 impressions: {gsc['top5_at_least_10_impressions']}/25",
+             f"Top 5 with at least 10 impressions: {gsc['top5_at_least_10_impressions']}/{len(rows)}",
              f"GSC period: {gsc.get('current_period')}",
              "Keyword Planner geography: Antwerp province (not Antwerp city or exact service radius). Advertising competition is not organic difficulty.",
              "GSC absence does not prove no rankings or demand.",
-             "", "## All 25 target keywords",
+             "", f"## All {len(rows)} target keywords",
              "| Keyword | Expected URL | Observed pages | Position | Impressions | Clicks | Confidence | Antwerp monthly estimate | 3-month trend % |",
              "|---|---|---|---:|---:|---:|---|---:|---:|"]
     for r in rows:
@@ -71,7 +71,7 @@ def main():
     else:
         subprocess.run(["gh","issue","create","--repo",repo,"--title",f"SEO Weekly — {today} — MONITOR","--body-file",str(report)],check=True)
     gsc=digest["gsc"]
-    summary=[f"Reno Rangers SEO — {today}",f"KPI: {gsc['top5_raw']}/25 Top 5; {gsc['top5_at_least_10_impressions']} with at least 10 impressions","Focus: Commercial keyword audit","Rankings: "+(", ".join(f"{r['keyword']} {r['position']}" for r in near[:3]) or "No observed near-wins"),"Action: Read-only evidence report; no website changes","Result: Analysis only; no paid AI API",f"Evidence: https://github.com/{repo}/actions/runs/{run}"]
+    summary=[f"Reno Rangers SEO — {today}",f"KPI: {gsc['top5_raw']}/{gsc['kpi_total']} Top 5; {gsc['top5_at_least_10_impressions']} with at least 10 impressions","Focus: Commercial keyword audit","Rankings: "+(", ".join(f"{r['keyword']} {r['position']}" for r in near[:3]) or "No observed near-wins"),"Action: Read-only evidence report; no website changes","Result: Analysis only; no paid AI API",f"Evidence: https://github.com/{repo}/actions/runs/{run}"]
     Path("seo-telegram-summary.txt").write_text("\n".join(summary),encoding="utf-8")
 
 if __name__=="__main__":
